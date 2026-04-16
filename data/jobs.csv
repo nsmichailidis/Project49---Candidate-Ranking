@@ -1,1 +1,7 @@
-
+job_id,job_title,overqualified,java_ee_required,java_ee_mandatory,hibernate_required,hibernate_mandatory,oop_required,oop_mandatory,big_data_analysis_required,big_data_analysis_mandatory,english_required,english_mandatory
+1,Java Enterprise Edition Developer,OXI,8,1,8,1,6,0,5,0,4,0
+2,Senior Java Backend Developer,NAI,9,1,8,1,8,1,6,0,6,0
+3,Big Data Java Analyst,NAI,7,1,6,0,6,0,9,1,5,0
+4,Junior Java Developer,OXI,6,1,5,0,5,0,3,0,4,0
+5,Enterprise Application Engineer,OXI,8,1,7,1,7,1,4,0,5,1
+6,Data Processing Software Engineer,NAI,6,0,5,0,6,1,8,1,5,0
