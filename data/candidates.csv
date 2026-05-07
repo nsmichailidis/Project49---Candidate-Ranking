@@ -1,0 +1,13 @@
+candidate_id,full_name,email,phone,job_id
+C001,Νικόλαος Παπαδόπουλος,npapadopoulos@example.com,6911111111,J001
+C002,Μαρία Ιωάννου,mioannou@example.com,6922222222,J001
+C003,Γιώργος Δημητρίου,gdimitriou@example.com,6933333333,J001
+C004,Ελένη Κωνσταντίνου,ekonstantinou@example.com,6944444444,J001
+C005,Αντώνης Σταμάτης,astamatis@example.com,6955555555,J002
+C006,Σοφία Λάμπρου,slabrou@example.com,6966666666,J002
+C007,Χρήστος Νικολάου,chnikolaou@example.com,6977777777,J002
+C008,Αικατερίνη Μάρκου,amarkou@example.com,6988888888,J002
+C009,Δημήτρης Καραγιάννης,dkaragiannis@example.com,6991111111,J003
+C010,Ιωάννα Στεργίου,istergiou@example.com,6992222222,J003
+C011,Παναγιώτης Βασιλείου,pvasileiou@example.com,6993333333,J003
+C012,Χαρά Μανώλη,hmanoli@example.com,6994444444,J003
