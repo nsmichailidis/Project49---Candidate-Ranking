@@ -1,4 +1,72 @@
-# Placeholder
+import pandas as pd
+from math import dist
+
+#Διάβασμα αρχείων csv σύμφωνα με τα αρχεία του Νίκου
+
+JOBS_FILE            = "data/jobs.csv"
+JOB_SKILLS_FILE      = "data/job_skills.csv"
+CANDIDATES_FILE      = "data/candidates.csv"
+CANDIDATE_SKILLS_FILE = "data/candidate_skills.csv"
+
+def load_data():
+    jobs_df = pd.read_csv (JOBS_FILE, encoding="utf-8-sig")
+    job_skills_df = pd.read_csv(JOB_SKILLS_FILE, encoding="utf-8-sig")
+    candidates_df = pd.read_csv(CANDIDATES_FILE, encoding="utf-8-sig")
+    candidates_skills_df = pd.read_csv(CANDIDATE_SKILLS_FILE, encoding="utf-8-sig")
+
+    return jobs_df, job_skills_df, candidates_df, candidates_skills_df
+
+#Αποκλεισμός Υποψηφίων
+
+def candidates_requirements(job_id, job_skills_df, candidates_df, candidates_skills_df):
+    job_skills = job_skills_df[
+        job_skills_df['job_id'].astype(str).str.strip() == str(job_id)
+    ]    #mini note: astype(str) converts to string and str.strip() deletes empty spaces.
+    mandatory_skills = job_skills[
+        job_skills['mandatory'].astype(str).str.strip().str.upper() == "ΝΑΙ"
+    ]
+    job_candidates = candidates_df[
+        candidates_df['job_id'].astype(str).str.strip() == str(job_id)
+    ]
+
+    passed_ids = []    #Επιτυχόντες
+    excluded_ids = []   #Αποτυχόντες
+
+    for index, candidate in job_candidates.iterrows(): 
+            #iterrows walks through" the DataFrame row by row. Every time it completes one loop, it returns two things: the row number and the row itself with all its data.
+        cid = str(candidate['candidate_id']).strip()
+        cand_score = candidates_skills_df[
+            candidates_skills_df['candidate_id'].astype(str).str.strip() == cid
+        ]      #I'm using different variable than the candindates_score. Holds the rows of candidates_skills_df.
+        excluded = False
+
+        for index, mskills in mandatory_skills.iterrows():    #Ελέγχω τα skills.
+                #changed mandatory to mskills, since madatory already exists.
+            skill_name = str(mskills['skill_name']).strip()
+            required_score = float(mskills['required_score'])
+               #float converts into decimal number to 0.0 and not int.
+
+            match = cand_score[  #Κάνω match τη βαθμολογία στο skill.
+                cand_score['skill_name'].astype(str).str.strip() == skill_name
+            ]
+
+            if match.empty:     #if no results
+                excluded = True
+                break   #stop the loop failing the candidate.
+
+            candidate_score = float(match.iloc[0]['candidate_score'])
+            #iloc=integer location, by the row and not the number, we can also use .values or. to_list(). (pandas' tutorial)
+
+            if candidate_score < required_score:  #failing candidate
+                excluded = True
+                break
+
+        if excluded:
+            excluded_ids.append(cid)   #add item on the end of list
+        else:
+            passed_ids.append(cid) 
+    return passed_ids, excluded_ids        
+
 #Overqualified
 def apply_overqualified(job_id, passed_ids, jobs_df, job_skills_df, candidate_skills_df):
     #πάμε με το 2.a. overqualified = ΝΑΙ
@@ -36,12 +104,12 @@ def apply_overqualified(job_id, passed_ids, jobs_df, job_skills_df, candidate_sk
 #Υπολογισμών Ευκλείδιας Απόστασης 
 def rank_candidates(job_id, passed_ids, minimum_requirements, job_skills_df, candidates_df, candidate_skills_df):
     job_skills = job_skills_df[
-        job_skills_df["job_id"].astype(str).str.stipe() == str(job_id)
+        job_skills_df["job_id"].astype(str).str.strip() == str(job_id)
     ]
     skill_order = job_skills["skill_name"].astype(str).str.strip().tolist()
 
     skill_vector = tuple(minimum_requirements[skill] for skill in skill_order) #1 διάνυσμα απαιτούμενων τιμών σε συσχέτιση με τα skills.
-    result = []     #note: tuple είναι σταθερή λίστα (χωρίς αλλαγές).
+    results = []     #note: tuple είναι σταθερή λίστα (χωρίς αλλαγές).
 
     for cid in passed_ids:    #Θέλω το όνομα του υποψηφίου.
         cand_row = candidates_df[
@@ -50,7 +118,7 @@ def rank_candidates(job_id, passed_ids, minimum_requirements, job_skills_df, can
         full_name = str(cand_row.iloc[0]["full_name"]).strip()
 
         cand_scores = candidate_skills_df[   #Βαθμολογίες υποψηφίου.
-            candidate_skills_df["candidate_id"].astype(str).str.stripe()  == cid
+            candidate_skills_df["candidate_id"].astype(str).str.strip()  == cid
         ]
 
         #2o διάνυσμα για τους υποψήφιους με τις βαθμολογίες τους.
@@ -76,17 +144,19 @@ def rank_candidates(job_id, passed_ids, minimum_requirements, job_skills_df, can
         return x["distance"]
     results.sort(key=get_distance)
     return results
-
 #ΜΑΙΝ
 def get_ranking(job_id):
     jobs_df, job_skills_df, candidates_df, candidate_skills_df = load_data() #Λήψη δεδομένων
-    passed_ids, excluded_ids = candidates_requirements( #Αποκλεισμός
+    #Αποκλεισμός
+    passed_ids, excluded_ids = candidates_requirements( 
         job_id, job_skills_df, candidates_df, candidate_skills_df
     )
-    minimum_requirements = apply_overqualified(  #overqualified process
+    #overqualified process
+    minimum_requirements = apply_overqualified(  
         job_id, passed_ids, jobs_df, job_skills_df, candidate_skills_df
     )
-    ranked = rank_candidates(  #κατάταξη κατά αύξουσα σειρα.
+    #κατάταξη κατά αύξουσα σειρα.
+    ranked = rank_candidates(  
         job_id, passed_ids, minimum_requirements, job_skills_df, candidates_df, candidate_skills_df
     )
     return ranked
