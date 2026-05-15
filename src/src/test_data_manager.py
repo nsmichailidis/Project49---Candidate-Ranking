@@ -7,11 +7,11 @@ from src.data_manager import (
     load_job_skills,
     load_candidates,
     load_candidate_skills,
-    get_job,
-    get_job_skills,
-    get_candidate,
-    get_candidate_skills,
-    get_candidates_for_job,
+    get_all_jobs,
+    get_job_skills_by_job,
+    get_all_candidates,
+    get_candidates_by_job,
+    get_candidate_skills_by_candidate,
     add_job,
     add_job_skill,
     add_candidate,
@@ -36,20 +36,20 @@ def show_basic_data():
 
 def show_specific_examples():
     """Εμφανίζει παραδείγματα προβολής συγκεκριμένων εγγραφών."""
-    print("\n--- ΣΤΟΙΧΕΙΑ ΘΕΣΗΣ J001 ---")
-    print(get_job("J001"))
+    print("\n--- ΟΛΕΣ ΟΙ ΘΕΣΕΙΣ ---")
+    print(get_all_jobs())
 
     print("\n--- SKILLS ΘΕΣΗΣ J001 ---")
-    print(get_job_skills("J001"))
+    print(get_job_skills_by_job("J001"))
+
+    print("\n--- ΟΛΟΙ ΟΙ ΥΠΟΨΗΦΙΟΙ ---")
+    print(get_all_candidates())
 
     print("\n--- ΥΠΟΨΗΦΙΟΙ ΓΙΑ ΤΗ ΘΕΣΗ J001 ---")
-    print(get_candidates_for_job("J001"))
-
-    print("\n--- ΣΤΟΙΧΕΙΑ ΥΠΟΨΗΦΙΟΥ C001 ---")
-    print(get_candidate("C001"))
+    print(get_candidates_by_job("J001"))
 
     print("\n--- SKILLS ΥΠΟΨΗΦΙΟΥ C001 ---")
-    print(get_candidate_skills("C001"))
+    print(get_candidate_skills_by_candidate("C001"))
 
 
 def test_insert_examples():
