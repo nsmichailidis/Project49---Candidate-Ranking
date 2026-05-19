@@ -1,18 +1,35 @@
-import pandas as pd
+# import pandas as pd
+# Το pandas δεν χρειάζεται πλέον εδώ, επειδή η φόρτωση CSV γίνεται από το data_manager_test.py.
 from math import dist
+
+# ΝΕΟ: Σύνδεση logic_test.py με data_manager_test.py
+# Όταν τα αρχεία μετονομαστούν τελικά, το import θα γίνει από data_manager και όχι από data_manager_test.
+from data_manager_test import (
+    load_jobs,
+    load_job_skills,
+    load_candidates,
+    load_candidate_skills
+)
 
 #Διάβασμα αρχείων csv σύμφωνα με τα αρχεία του Νίκου
 
-JOBS_FILE            = "data/jobs.csv"
-JOB_SKILLS_FILE      = "data/job_skills.csv"
-CANDIDATES_FILE      = "data/candidates.csv"
-CANDIDATE_SKILLS_FILE = "data/candidate_skills.csv"
+# JOBS_FILE            = "data/jobs.csv"
+# JOB_SKILLS_FILE      = "data/job_skills.csv"
+# CANDIDATES_FILE      = "data/candidates.csv"
+# CANDIDATE_SKILLS_FILE = "data/candidate_skills.csv"
 
 def load_data():
-    jobs_df = pd.read_csv (JOBS_FILE, encoding="utf-8-sig")
-    job_skills_df = pd.read_csv(JOB_SKILLS_FILE, encoding="utf-8-sig")
-    candidates_df = pd.read_csv(CANDIDATES_FILE, encoding="utf-8-sig")
-    candidates_skills_df = pd.read_csv(CANDIDATE_SKILLS_FILE, encoding="utf-8-sig")
+    # ΠΑΛΙΟ: Το logic_test.py διάβαζε απευθείας τα CSV.
+    # jobs_df = pd.read_csv (JOBS_FILE, encoding="utf-8-sig")
+    # job_skills_df = pd.read_csv(JOB_SKILLS_FILE, encoding="utf-8-sig")
+    # candidates_df = pd.read_csv(CANDIDATES_FILE, encoding="utf-8-sig")
+    # candidates_skills_df = pd.read_csv(CANDIDATE_SKILLS_FILE, encoding="utf-8-sig")
+
+    # ΝΕΟ: Τα δεδομένα φορτώνονται από το data_manager_test.py.
+    jobs_df = load_jobs()
+    job_skills_df = load_job_skills()
+    candidates_df = load_candidates()
+    candidates_skills_df = load_candidate_skills()
 
     return jobs_df, job_skills_df, candidates_df, candidates_skills_df
 
@@ -74,6 +91,11 @@ def apply_overqualified(job_id, passed_ids, jobs_df, job_skills_df, candidate_sk
     job_row = jobs_df[ 
         jobs_df["job_id"].astype(str).str.strip() == str(job_id)
     ]
+
+    # ΝΕΟ: Προστασία από ανύπαρκτο job_id, ώστε να μη σκάσει στο iloc[0].
+    if job_row.empty:
+        raise ValueError(f"Δεν βρέθηκε θέση εργασίας με job_id '{job_id}'.")
+
     overqualified = str(job_row.iloc[0]["overqualified"]).strip().upper()
     #Skills της θέσης
     job_skills = job_skills_df[
@@ -86,7 +108,12 @@ def apply_overqualified(job_id, passed_ids, jobs_df, job_skills_df, candidate_sk
     }
     if overqualified == "ΝΑΙ" and passed_ids:  #Find max for every skill
         for skill_name in minimum_requirements: #κύκλος για κάθε skill
-            max_score = 0.0
+            # ΠΑΛΙΟ: Ξεκινούσε από 0.0.
+            # max_score = 0.0
+
+            # ΝΕΟ: Ξεκινά από την αρχική απαιτούμενη τιμή, ώστε να μη γίνει κατά λάθος 0.0.
+            max_score = minimum_requirements[skill_name]
+
             for cid in passed_ids:  #κύκλος για κάθε υποψήφιο
                 cand_scores = candidate_skills_df[
                     candidate_skills_df["candidate_id"].astype(str).str.strip() == cid
@@ -115,6 +142,11 @@ def rank_candidates(job_id, passed_ids, minimum_requirements, job_skills_df, can
         cand_row = candidates_df[
             candidates_df["candidate_id"].astype(str).str.strip() == cid 
         ]
+
+        # ΝΕΟ: Προστασία από ασυνέπεια στα CSV, ώστε να μη σκάσει στο iloc[0].
+        if cand_row.empty:
+            raise ValueError(f"Δεν βρέθηκε υποψήφιος με candidate_id '{cid}' στο candidates.csv.")
+
         full_name = str(cand_row.iloc[0]["full_name"]).strip()
 
         cand_scores = candidate_skills_df[   #Βαθμολογίες υποψηφίου.
@@ -131,7 +163,7 @@ def rank_candidates(job_id, passed_ids, minimum_requirements, job_skills_df, can
             candidate_vector.append(score) #προσθέτω στη λίστα ανα βαθμολογία
 
         candidate_vector = tuple(candidate_vector) #πέρνω σταθερή λίστα
-        
+
         #Ευκλείδεια απόσταση με math.dist()
         distance = dist(skill_vector, candidate_vector)
         results.append({
@@ -159,4 +191,9 @@ def get_ranking(job_id):
     ranked = rank_candidates(  
         job_id, passed_ids, minimum_requirements, job_skills_df, candidates_df, candidate_skills_df
     )
-    return ranked
+
+    # ΠΑΛΙΟ: Επέστρεφε μόνο την κατάταξη.
+    # return ranked
+
+    # ΝΕΟ: Επιστρέφει και τους αποκλεισμένους, ώστε να μπορεί να τους εμφανίσει αργότερα το GUI.
+    return ranked, excluded_ids
