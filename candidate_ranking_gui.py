@@ -7,13 +7,11 @@ def get_ranking(job_id):
     Αυτή η συνάρτηση θα πρέπει να επιστρέφει:
     - μια λίστα με τους υποψηφίους ταξινομημένους κατά σειρά
     - μια λίστα με τα απορριφθέντα IDs
-    Για το παράδειγμα, θα δημιουργήσουμε dummy δεδομένα.
-    """
-    # Dummy δεδομένα
+  
     candidates = [
-        {'full_name': 'Γιάννης Παπαδόπουλος', 'distance': 1.2},
-        {'full_name': 'Μαρία Νικολάου', 'distance': 2.5},
-        {'full_name': 'Κώστας Δρόσος', 'distance': 0.9},
+        {'full_name': 'ΔΗΜΗΤΡΗΣ ΠΑΠΠΑΣ', 'distance': 1.2},
+        {'full_name': 'ΧΡΙΣΤΙΝΑ ΚΟΝΤΗ', 'distance': 2.5},
+        {'full_name': 'ΝΙΚΟΣ ΜΙΧΑΙΛΙΔΗΣ', 'distance': 0.9},
     ]
     # Ταξινόμηση κατά απόσταση
     ranked = sorted(candidates, key=lambda x: x['distance'])
