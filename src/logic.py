@@ -12,13 +12,13 @@ def load_data():
     jobs_df = pd.read_csv (JOBS_FILE, encoding="utf-8-sig")
     job_skills_df = pd.read_csv(JOB_SKILLS_FILE, encoding="utf-8-sig")
     candidates_df = pd.read_csv(CANDIDATES_FILE, encoding="utf-8-sig")
-    candidates_skills_df = pd.read_csv(CANDIDATE_SKILLS_FILE, encoding="utf-8-sig")
+    candidate_skills_df = pd.read_csv(CANDIDATE_SKILLS_FILE, encoding="utf-8-sig")
 
-    return jobs_df, job_skills_df, candidates_df, candidates_skills_df
+    return jobs_df, job_skills_df, candidates_df, candidate_skills_df
 
 #Αποκλεισμός Υποψηφίων
 
-def candidates_requirements(job_id, job_skills_df, candidates_df, candidates_skills_df):
+def candidates_requirements(job_id, job_skills_df, candidates_df, candidate_skills_df):
     job_skills = job_skills_df[
         job_skills_df['job_id'].astype(str).str.strip() == str(job_id)
     ]    #mini note: astype(str) converts to string and str.strip() deletes empty spaces.
@@ -35,9 +35,9 @@ def candidates_requirements(job_id, job_skills_df, candidates_df, candidates_ski
     for _, candidate in job_candidates.iterrows(): 
             #iterrows walks through" the DataFrame row by row. Every time it completes one loop, it returns two things: the row number and the row itself with all its data.
         cid = str(candidate['candidate_id']).strip()
-        cand_score = candidates_skills_df[
-            candidates_skills_df['candidate_id'].astype(str).str.strip() == cid
-        ]      #I'm using different variable than the candindates_score. Holds the rows of candidates_skills_df.
+        cand_score = candidate_skills_df[
+            candidate_skills_df['candidate_id'].astype(str).str.strip() == cid
+        ]      #I'm using different variable than the candindates_score. Holds the rows of candidate_skills_df.
         excluded = False
 
         for _, mskills in mandatory_skills.iterrows():    #Ελέγχω τα skills.
@@ -170,7 +170,6 @@ def get_ranking(job_id):
         job_id, passed_ids, minimum_requirements, job_skills_df, candidates_df, candidate_skills_df
     )
     return ranked
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # TEST δεν χρειάζεται στο main
