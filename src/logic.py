@@ -32,7 +32,7 @@ def candidates_requirements(job_id, job_skills_df, candidates_df, candidates_ski
     passed_ids = []    #Επιτυχόντες
     excluded_ids = []   #Αποτυχόντες
 
-    for index, candidate in job_candidates.iterrows(): 
+    for _, candidate in job_candidates.iterrows(): 
             #iterrows walks through" the DataFrame row by row. Every time it completes one loop, it returns two things: the row number and the row itself with all its data.
         cid = str(candidate['candidate_id']).strip()
         cand_score = candidates_skills_df[
@@ -40,7 +40,7 @@ def candidates_requirements(job_id, job_skills_df, candidates_df, candidates_ski
         ]      #I'm using different variable than the candindates_score. Holds the rows of candidates_skills_df.
         excluded = False
 
-        for index, mskills in mandatory_skills.iterrows():    #Ελέγχω τα skills.
+        for _, mskills in mandatory_skills.iterrows():    #Ελέγχω τα skills.
                 #changed mandatory to mskills, since madatory already exists.
             skill_name = str(mskills['skill_name']).strip()
             required_score = float(mskills['required_score'])
@@ -82,7 +82,7 @@ def apply_overqualified(job_id, passed_ids, jobs_df, job_skills_df, candidate_sk
     #Minimum των τιμών
     minimum_requirements = {
         str(row["skill_name"]).strip(): float(row["required_score"])
-        for index, row in job_skills.iterrows()
+        for _, row in job_skills.iterrows()
     }
     if overqualified == "ΝΑΙ" and passed_ids:  #Find max for every skill
         for skill_name in minimum_requirements: #κύκλος για κάθε skill
@@ -143,10 +143,20 @@ def rank_candidates(job_id, passed_ids, minimum_requirements, job_skills_df, can
     def get_distance(x):
         return x["distance"]
     results.sort(key=get_distance)
+
+#Βάζω και τη αρίθμηση, με i = αριθμός θέσης από 0 και r = το στοιχείο της λίστας π.χ. name
+    for i, r in enumerate(results):        
+        r['rank'] = i + 1
     return results
 #ΜΑΙΝ
 def get_ranking(job_id):
     jobs_df, job_skills_df, candidates_df, candidate_skills_df = load_data() #Λήψη δεδομένων
+
+     #Προσθέτω να κάνει print μηνυμα όταν δε βρίσκει Job_id αντί να σπάει
+    if str(job_id) not in jobs_df['job_id'].astype(str).str.strip().values:
+        print(f'Δεν υπάρχει αυτή η θέση, δοκίμασε ξανά.')
+        return
+    
     #Αποκλεισμός
     passed_ids, excluded_ids = candidates_requirements( 
         job_id, job_skills_df, candidates_df, candidate_skills_df
@@ -160,3 +170,18 @@ def get_ranking(job_id):
         job_id, passed_ids, minimum_requirements, job_skills_df, candidates_df, candidate_skills_df
     )
     return ranked
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# TEST δεν χρειάζεται στο main
+# ──────────────────────────────────────────────────────
+if __name__ == "__main__":
+    job_id_test = input("Δώσε job_id για κατάταξη: ").strip()
+    ranked = get_ranking(job_id_test)
+    
+    print("\n═══════ ΑΠΟΤΕΛΕΣΜΑ ΚΑΤΑΤΑΞΗΣ ═══════")
+    if not ranked:
+        print("Κανένας υποψήφιος δεν πέρασε τον έλεγχο.")
+    else:
+        for r in ranked:
+            print(f"  #{r['rank']}  {r['full_name']:<25}  απόσταση: {r['distance']:.4f}")
