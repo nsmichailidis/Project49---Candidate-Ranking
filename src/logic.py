@@ -1,41 +1,41 @@
+# Αφού εισάγουμε τις συναρτήσεις από το data_manager.py δεν χρειάζεται
 # import pandas as pd
-# Το pandas δεν χρειάζεται πλέον εδώ, επειδή η φόρτωση CSV γίνεται από το data_manager_test.py.
 from math import dist
 
-# ΝΕΟ: Σύνδεση logic_test.py με data_manager_test.py
-# Όταν τα αρχεία μετονομαστούν τελικά, το import θα γίνει από data_manager και όχι από data_manager_test.
-from data_manager_test import (
+# Σύνδεση logic.py με data_manager.py
+
+from data_manager import (
     load_jobs,
     load_job_skills,
     load_candidates,
     load_candidate_skills
 )
-
 #Διάβασμα αρχείων csv σύμφωνα με τα αρχεία του Νίκου
-
+# Αφού εισάγουμε τις συναρτήσεις από το data_manager.py δεν χρειάζονται
 # JOBS_FILE            = "data/jobs.csv"
 # JOB_SKILLS_FILE      = "data/job_skills.csv"
 # CANDIDATES_FILE      = "data/candidates.csv"
 # CANDIDATE_SKILLS_FILE = "data/candidate_skills.csv"
 
+# Αλλαγή στη συνάρτηση για να κάνει load τις συναρτήσεις από το data_manager.py
 def load_data():
-    # ΠΑΛΙΟ: Το logic_test.py διάβαζε απευθείας τα CSV.
-    # jobs_df = pd.read_csv (JOBS_FILE, encoding="utf-8-sig")
-    # job_skills_df = pd.read_csv(JOB_SKILLS_FILE, encoding="utf-8-sig")
-    # candidates_df = pd.read_csv(CANDIDATES_FILE, encoding="utf-8-sig")
-    # candidates_skills_df = pd.read_csv(CANDIDATE_SKILLS_FILE, encoding="utf-8-sig")
-
-    # ΝΕΟ: Τα δεδομένα φορτώνονται από το data_manager_test.py.
     jobs_df = load_jobs()
     job_skills_df = load_job_skills()
     candidates_df = load_candidates()
-    candidates_skills_df = load_candidate_skills()
+    candidate_skills_df = load_candidate_skills()
 
-    return jobs_df, job_skills_df, candidates_df, candidates_skills_df
+
+# 	 Δεν χρειάζεται πλέον να διαβάζει τα csv απευθείας, έχουμε εισάγει τις συναρτήσεις πιο πάνω
+#     jobs_df = pd.read_csv (JOBS_FILE, encoding="utf-8-sig")
+#     job_skills_df = pd.read_csv(JOB_SKILLS_FILE, encoding="utf-8-sig")
+#     candidates_df = pd.read_csv(CANDIDATES_FILE, encoding="utf-8-sig")
+#     candidate_skills_df = pd.read_csv(CANDIDATE_SKILLS_FILE, encoding="utf-8-sig")
+
+    return jobs_df, job_skills_df, candidates_df, candidate_skills_df
 
 #Αποκλεισμός Υποψηφίων
 
-def candidates_requirements(job_id, job_skills_df, candidates_df, candidates_skills_df):
+def candidates_requirements(job_id, job_skills_df, candidates_df, candidate_skills_df):
     job_skills = job_skills_df[
         job_skills_df['job_id'].astype(str).str.strip() == str(job_id)
     ]    #mini note: astype(str) converts to string and str.strip() deletes empty spaces.
@@ -49,15 +49,15 @@ def candidates_requirements(job_id, job_skills_df, candidates_df, candidates_ski
     passed_ids = []    #Επιτυχόντες
     excluded_ids = []   #Αποτυχόντες
 
-    for index, candidate in job_candidates.iterrows(): 
+    for _, candidate in job_candidates.iterrows(): 
             #iterrows walks through" the DataFrame row by row. Every time it completes one loop, it returns two things: the row number and the row itself with all its data.
         cid = str(candidate['candidate_id']).strip()
-        cand_score = candidates_skills_df[
-            candidates_skills_df['candidate_id'].astype(str).str.strip() == cid
-        ]      #I'm using different variable than the candindates_score. Holds the rows of candidates_skills_df.
+        cand_score = candidate_skills_df[
+            candidate_skills_df['candidate_id'].astype(str).str.strip() == cid
+        ]      #I'm using different variable than the candindates_score. Holds the rows of candidate_skills_df.
         excluded = False
 
-        for index, mskills in mandatory_skills.iterrows():    #Ελέγχω τα skills.
+        for _, mskills in mandatory_skills.iterrows():    #Ελέγχω τα skills.
                 #changed mandatory to mskills, since madatory already exists.
             skill_name = str(mskills['skill_name']).strip()
             required_score = float(mskills['required_score'])
@@ -91,11 +91,6 @@ def apply_overqualified(job_id, passed_ids, jobs_df, job_skills_df, candidate_sk
     job_row = jobs_df[ 
         jobs_df["job_id"].astype(str).str.strip() == str(job_id)
     ]
-
-    # ΝΕΟ: Προστασία από ανύπαρκτο job_id, ώστε να μη σκάσει στο iloc[0].
-    if job_row.empty:
-        raise ValueError(f"Δεν βρέθηκε θέση εργασίας με job_id '{job_id}'.")
-
     overqualified = str(job_row.iloc[0]["overqualified"]).strip().upper()
     #Skills της θέσης
     job_skills = job_skills_df[
@@ -104,16 +99,11 @@ def apply_overqualified(job_id, passed_ids, jobs_df, job_skills_df, candidate_sk
     #Minimum των τιμών
     minimum_requirements = {
         str(row["skill_name"]).strip(): float(row["required_score"])
-        for index, row in job_skills.iterrows()
+        for _, row in job_skills.iterrows()
     }
     if overqualified == "ΝΑΙ" and passed_ids:  #Find max for every skill
         for skill_name in minimum_requirements: #κύκλος για κάθε skill
-            # ΠΑΛΙΟ: Ξεκινούσε από 0.0.
-            # max_score = 0.0
-
-            # ΝΕΟ: Ξεκινά από την αρχική απαιτούμενη τιμή, ώστε να μη γίνει κατά λάθος 0.0.
-            max_score = minimum_requirements[skill_name]
-
+            max_score = 0.0
             for cid in passed_ids:  #κύκλος για κάθε υποψήφιο
                 cand_scores = candidate_skills_df[
                     candidate_skills_df["candidate_id"].astype(str).str.strip() == cid
@@ -142,11 +132,6 @@ def rank_candidates(job_id, passed_ids, minimum_requirements, job_skills_df, can
         cand_row = candidates_df[
             candidates_df["candidate_id"].astype(str).str.strip() == cid 
         ]
-
-        # ΝΕΟ: Προστασία από ασυνέπεια στα CSV, ώστε να μη σκάσει στο iloc[0].
-        if cand_row.empty:
-            raise ValueError(f"Δεν βρέθηκε υποψήφιος με candidate_id '{cid}' στο candidates.csv.")
-
         full_name = str(cand_row.iloc[0]["full_name"]).strip()
 
         cand_scores = candidate_skills_df[   #Βαθμολογίες υποψηφίου.
@@ -163,7 +148,7 @@ def rank_candidates(job_id, passed_ids, minimum_requirements, job_skills_df, can
             candidate_vector.append(score) #προσθέτω στη λίστα ανα βαθμολογία
 
         candidate_vector = tuple(candidate_vector) #πέρνω σταθερή λίστα
-
+        
         #Ευκλείδεια απόσταση με math.dist()
         distance = dist(skill_vector, candidate_vector)
         results.append({
@@ -175,10 +160,20 @@ def rank_candidates(job_id, passed_ids, minimum_requirements, job_skills_df, can
     def get_distance(x):
         return x["distance"]
     results.sort(key=get_distance)
+
+#Βάζω και τη αρίθμηση, με i = αριθμός θέσης από 0 και r = το στοιχείο της λίστας π.χ. name
+    for i, r in enumerate(results):        
+        r['rank'] = i + 1
     return results
 #ΜΑΙΝ
 def get_ranking(job_id):
     jobs_df, job_skills_df, candidates_df, candidate_skills_df = load_data() #Λήψη δεδομένων
+
+     #Προσθέτω να κάνει print μηνυμα όταν δε βρίσκει Job_id αντί να σπάει
+    if str(job_id) not in jobs_df['job_id'].astype(str).str.strip().values:
+        print(f'Δεν υπάρχει αυτή η θέση, δοκίμασε ξανά.')
+        return
+    
     #Αποκλεισμός
     passed_ids, excluded_ids = candidates_requirements( 
         job_id, job_skills_df, candidates_df, candidate_skills_df
@@ -191,9 +186,18 @@ def get_ranking(job_id):
     ranked = rank_candidates(  
         job_id, passed_ids, minimum_requirements, job_skills_df, candidates_df, candidate_skills_df
     )
+    return ranked
 
-    # ΠΑΛΙΟ: Επέστρεφε μόνο την κατάταξη.
-    # return ranked
-
-    # ΝΕΟ: Επιστρέφει και τους αποκλεισμένους, ώστε να μπορεί να τους εμφανίσει αργότερα το GUI.
-    return ranked, excluded_ids
+# ──────────────────────────────────────────────────────────────────────────────
+# TEST δεν χρειάζεται στο main
+# ──────────────────────────────────────────────────────
+if __name__ == "__main__":
+    job_id_test = input("Δώσε job_id για κατάταξη: ").strip()
+    ranked = get_ranking(job_id_test)
+    
+    print("\n═══════ ΑΠΟΤΕΛΕΣΜΑ ΚΑΤΑΤΑΞΗΣ ═══════")
+    if not ranked:
+        print("Κανένας υποψήφιος δεν πέρασε τον έλεγχο.")
+    else:
+        for r in ranked:
+            print(f"  #{r['rank']}  {r['full_name']:<25}  απόσταση: {r['distance']:.4f}")
