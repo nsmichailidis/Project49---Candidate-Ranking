@@ -1,49 +1,41 @@
 import pandas as pd
 
-# =========================
-# Σταθερές αρχείων CSV
-# =========================
-
+# Αρχεία με τα δεδομένα
 JOBS_FILE = "data/jobs.csv"
 JOB_SKILLS_FILE = "data/job_skills.csv"
 CANDIDATES_FILE = "data/candidates.csv"
 CANDIDATE_SKILLS_FILE = "data/candidate_skills.csv"
 
 
-# =========================
-# Βοηθητικές συναρτήσεις
-# =========================
-
 def load_csv(file_path):
-    """Φορτώνει ένα CSV και επιστρέφει DataFrame."""
+    """Διαβάζει ένα csv και το επιστρέφει ως DataFrame."""
     return pd.read_csv(file_path, encoding="utf-8-sig")
 
 
 def save_csv(df, file_path):
-    """Αποθηκεύει ένα DataFrame σε CSV. Το False εξαφανίζει την αρίθμηση στα αριστερά."""
+    """Αποθηκεύει ένα DataFrame σε csv χωρίς την αρίθμηση της pandas."""
     df.to_csv(file_path, index=False, encoding="utf-8-sig")
 
 
 def normalize_yes_no(value):
     """
-    Δέχεται τιμή και επιστρέφει ΝΑΙ ή ΟΧΙ.
-    Αν η τιμή δεν είναι σωστή, επιστρέφει None.
+    Κρατάμε μόνο ΝΑΙ ή ΟΧΙ.
+    Αν δοθεί κάτι άλλο, επιστρέφει None.
     """
     value = str(value).strip().upper()
 
     if value != "ΝΑΙ" and value != "ΟΧΙ":
-        print("Εισάγετε ΝΑΙ/ΟΧΙ")
+        print("Δώσε μόνο ΝΑΙ ή ΟΧΙ")
         return None
 
     if value == "ΝΑΙ":
         return "ΝΑΙ"
 
-    if value == "ΟΧΙ":
-        return "ΟΧΙ"
+    return "ΟΧΙ"
 
 
 def valid_score(score):
-    """Ελέγχει αν η βαθμολογία είναι αριθμός από 1 έως 10."""
+    """Ελέγχει αν η βαθμολογία είναι από 1 μέχρι 10."""
     try:
         score = float(score)
         return 1 <= score <= 10
@@ -51,42 +43,31 @@ def valid_score(score):
         return False
 
 
-# =========================
-# Φόρτωση δεδομένων
-# =========================
+# .....................
+# Φόρτωση των 4 αρχείων
+# .....................
 
 def load_jobs():
-    """Φορτώνει το jobs.csv."""
-    df = load_csv(JOBS_FILE)
-    return df
+    return load_csv(JOBS_FILE)
 
 
 def load_job_skills():
-    """Φορτώνει το job_skills.csv."""
-    df = load_csv(JOB_SKILLS_FILE)
-    return df
+    return load_csv(JOB_SKILLS_FILE)
 
 
 def load_candidates():
-    """Φορτώνει το candidates.csv."""
-    df = load_csv(CANDIDATES_FILE)
-    return df
+    return load_csv(CANDIDATES_FILE)
 
 
 def load_candidate_skills():
-    """Φορτώνει το candidate_skills.csv."""
-    df = load_csv(CANDIDATE_SKILLS_FILE)
-    return df
+    return load_csv(CANDIDATE_SKILLS_FILE)
 
 
-# =========================
-# Καταχώρηση θέσεων
-# =========================
+# -----------------------------
+# Καταχώρηση θέσεων και skills
+# -----------------------------
 
 def add_job(job_id, title, overqualified):
-    """
-    Προσθέτει νέα θέση εργασίας στο jobs.csv.
-    """
     jobs_df = load_jobs()
 
     job_id = str(job_id).strip()
@@ -97,7 +78,7 @@ def add_job(job_id, title, overqualified):
         raise ValueError("Το job_id δεν μπορεί να είναι κενό.")
 
     if title == "":
-        raise ValueError("Ο τίτλος θέσης δεν μπορεί να είναι κενός.")
+        raise ValueError("Ο τίτλος της θέσης δεν μπορεί να είναι κενός.")
 
     if overqualified is None:
         raise ValueError("Το overqualified πρέπει να είναι ΝΑΙ ή ΟΧΙ.")
@@ -118,9 +99,6 @@ def add_job(job_id, title, overqualified):
 
 
 def add_job_skill(job_id, skill_name, required_score, mandatory):
-    """
-    Προσθέτει μία δεξιότητα σε συγκεκριμένη θέση εργασίας.
-    """
     jobs_df = load_jobs()
     job_skills_df = load_job_skills()
 
@@ -141,15 +119,7 @@ def add_job_skill(job_id, skill_name, required_score, mandatory):
 
     if mandatory is None:
         raise ValueError("Το mandatory πρέπει να είναι ΝΑΙ ή ΟΧΙ.")
-
-    # Έλεγχος για διπλότυπες καταχωρήσεις job skills
-    # duplicate = job_skills_df[
-    #     (job_skills_df["job_id"].str.strip() == job_id) &
-    #     (job_skills_df["skill_name"].str.strip() == skill_name)
-    # ]
-    #
-    # if not duplicate.empty:
-    #     raise ValueError(f"Το skill '{skill_name}' υπάρχει ήδη για τη θέση '{job_id}'.")
+        
 
     new_row = pd.DataFrame([{
         "job_id": job_id,
@@ -162,14 +132,11 @@ def add_job_skill(job_id, skill_name, required_score, mandatory):
     save_csv(job_skills_df, JOB_SKILLS_FILE)
 
 
-# =========================
+# ....................
 # Καταχώρηση υποψηφίων
-# =========================
+# ....................
 
 def add_candidate(candidate_id, full_name, job_id, email="", phone=""):
-    """
-    Προσθέτει νέο υποψήφιο στο candidates.csv.
-    """
     candidates_df = load_candidates()
     jobs_df = load_jobs()
 
@@ -208,9 +175,6 @@ def add_candidate(candidate_id, full_name, job_id, email="", phone=""):
 
 
 def add_candidate_skill(candidate_id, skill_name, candidate_score):
-    """
-    Προσθέτει βαθμολογία υποψηφίου σε μία δεξιότητα.
-    """
     candidates_df = load_candidates()
     candidate_skills_df = load_candidate_skills()
 
@@ -231,17 +195,7 @@ def add_candidate_skill(candidate_id, skill_name, candidate_score):
     if not valid_score(candidate_score):
         raise ValueError("Το candidate_score πρέπει να είναι από 1 έως 10.")
 
-    # duplicate = candidate_skills_df[
-    #     (candidate_skills_df["candidate_id"].str.strip() == candidate_id) &
-    #     (candidate_skills_df["skill_name"].str.strip() == skill_name)
-    # ]
-    #
-    # if not duplicate.empty:
-    #     raise ValueError(
-    #         f"Υπάρχει ήδη βαθμολογία για τον υποψήφιο '{candidate_id}' "
-    #         f"στη δεξιότητα '{skill_name}'."
-    #     )
-
+   
     new_row = pd.DataFrame([{
         "candidate_id": candidate_id,
         "skill_name": skill_name,
@@ -252,17 +206,17 @@ def add_candidate_skill(candidate_id, skill_name, candidate_score):
     save_csv(candidate_skills_df, CANDIDATE_SKILLS_FILE)
 
 
-# =========================
-# Ανάγνωση / χρήση δεδομένων
-# =========================
+# ..................
+# Ανάγνωση δεδομένων
+# ..................
 
 def get_all_jobs():
-    """Επιστρέφει όλες τις θέσεις εργασίας."""
+    """Επιστρέφει όλες τις θέσεις."""
     return load_jobs()
 
 
 def get_job_skills_by_job(job_id):
-    """Επιστρέφει τα skills μιας συγκεκριμένης θέσης."""
+    """Επιστρέφει τα skills μιας θέσης."""
     job_skills_df = load_job_skills()
     job_id = str(job_id).strip()
 
@@ -287,7 +241,7 @@ def get_candidates_by_job(job_id):
 
 
 def get_candidate_skills_by_candidate(candidate_id):
-    """Επιστρέφει τα skills ενός συγκεκριμένου υποψηφίου."""
+    """Επιστρέφει τα skills ενός υποψηφίου."""
     candidate_skills_df = load_candidate_skills()
     candidate_id = str(candidate_id).strip()
 
