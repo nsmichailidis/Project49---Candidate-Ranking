@@ -1,6 +1,6 @@
 import pandas as pd
 
-# Τα 4 βασικά αρχεία
+# Τα 4 βασικά αρχεία που θα χρησιμοποιήσουμε στο project
 JOBS_FILE = "data/jobs.csv"
 JOB_SKILLS_FILE = "data/job_skills.csv"
 CANDIDATES_FILE = "data/candidates.csv"
@@ -25,7 +25,7 @@ def check_empty(df, columns, file_name, errors):
 
 
 def check_score_range(df, column, file_name, errors):
-    """Οι βαθμολογίες πρέπει να είναι από 1 μέχρι 10."""
+    """Οι βαθμολογίες είναι από 1 μέχρι 10;"""
     values = pd.to_numeric(df[column], errors="coerce")
     wrong = values.isna() | (values < 1) | (values > 10)
     if wrong.any():
@@ -43,14 +43,14 @@ def check_yes_no(df, column, file_name, errors):
 def main():
     errors = []
 
-    # Προσπαθούμε να ανοίξουμε τα αρχεία
+    # Προσπάθεια για άνοιγμα των αρχείων
     try:
         jobs_df = load_csv(JOBS_FILE)
         job_skills_df = load_csv(JOB_SKILLS_FILE)
         candidates_df = load_csv(CANDIDATES_FILE)
         candidate_skills_df = load_csv(CANDIDATE_SKILLS_FILE)
     except Exception as e:
-        print("Πρόβλημα στο άνοιγμα των αρχείων:", e)
+        print("Προέκυψε πρόβλημα στο άνοιγμα των αρχείων:", e)
         return
 
     # Βασικός έλεγχος στηλών
@@ -121,7 +121,7 @@ def main():
 
     print("\n--- ΑΠΟΤΕΛΕΣΜΑ ΕΛΕΓΧΟΥ ---")
     if not errors:
-        print("Όλα φαίνονται σωστά.")
+        print("Όλα φαίνονται σωστά, προχωράμε!")
     else:
         for error in errors:
             print("-", error)
